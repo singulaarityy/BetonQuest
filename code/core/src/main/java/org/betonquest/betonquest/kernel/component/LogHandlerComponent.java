@@ -3,6 +3,7 @@ package org.betonquest.betonquest.kernel.component;
 import org.betonquest.betonquest.api.config.FileConfigAccessor;
 import org.betonquest.betonquest.api.dependency.DependencyProvider;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.logger.HandlerFactory;
 import org.betonquest.betonquest.logger.handler.chat.AccumulatingReceiverSelector;
@@ -10,7 +11,6 @@ import org.betonquest.betonquest.logger.handler.chat.ChatHandler;
 import org.betonquest.betonquest.logger.handler.history.HistoryHandler;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
 
 import java.io.File;
 import java.time.InstantSource;
@@ -32,7 +32,7 @@ public class LogHandlerComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class, Server.class, BukkitScheduler.class,
+        return Set.of(Plugin.class, Server.class, SchedulerProvider.class,
                 BetonQuestLoggerFactory.class, FileConfigAccessor.class);
     }
 
@@ -45,12 +45,12 @@ public class LogHandlerComponent extends AbstractCoreComponent {
     protected void load(final DependencyProvider dependencyProvider) {
         final Plugin plugin = getDependency(Plugin.class);
         final Server server = getDependency(Server.class);
-        final BukkitScheduler scheduler = getDependency(BukkitScheduler.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
         final BetonQuestLoggerFactory loggerFactory = getDependency(BetonQuestLoggerFactory.class);
         final FileConfigAccessor config = getDependency(FileConfigAccessor.class);
 
-        final HistoryHandler debugHistoryHandler = HandlerFactory.createHistoryHandler(loggerFactory, plugin,
-                scheduler, config, new File(plugin.getDataFolder(), "/logs"), InstantSource.system());
+        final HistoryHandler debugHistoryHandler = HandlerFactory.createHistoryHandler(loggerFactory, schedulerProvider,
+                config, new File(plugin.getDataFolder(), "/logs"), InstantSource.system());
         registerLogHandler(server, debugHistoryHandler);
 
         final AccumulatingReceiverSelector receiverSelector = new AccumulatingReceiverSelector();

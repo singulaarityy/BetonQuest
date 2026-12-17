@@ -10,6 +10,7 @@ import org.betonquest.betonquest.api.integration.IntegrationService;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
+import org.betonquest.betonquest.api.scheduler.FoliaCompatibility;
 import org.betonquest.betonquest.compatibility.Compatibility;
 import org.betonquest.betonquest.conversation.AnswerFilter;
 import org.betonquest.betonquest.conversation.Conversation;
@@ -22,6 +23,9 @@ import org.betonquest.betonquest.integration.IntegrationManager;
 import org.betonquest.betonquest.kernel.BetonQuestComponents;
 import org.betonquest.betonquest.kernel.component.DatabaseComponent;
 import org.betonquest.betonquest.kernel.processor.feature.ConversationProcessor;
+import org.betonquest.betonquest.kernel.scheduler.BukkitSchedulerCompatibility;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProviderFactory;
 import org.betonquest.betonquest.lib.dependency.component.DefaultCoreComponentLoader;
 import org.betonquest.betonquest.lib.logger.CachingBetonQuestLoggerFactory;
 import org.betonquest.betonquest.logger.DefaultBetonQuestLoggerFactory;
@@ -114,9 +118,35 @@ public class BetonQuest extends JavaPlugin {
         coreComponentLoader.init(JavaPlugin.class, this);
         coreComponentLoader.init(Server.class, getServer());
         coreComponentLoader.init(PluginManager.class, getServer().getPluginManager());
-        coreComponentLoader.init(BukkitScheduler.class, getServer().getScheduler());
+        if (!SchedulerProviderFactory.isFolia(BetonQuest::isClassPresent)) {
+            coreComponentLoader.init(BukkitScheduler.class, getServer().getScheduler());
+        }
+        coreComponentLoader.init(SchedulerProvider.class, new SchedulerProviderFactory(
+                BetonQuest::isClassPresent, this::createFoliaCompatibility,
+                () -> new BukkitSchedulerCompatibility(this, getServer().getScheduler())).create());
         coreComponentLoader.init(PluginDescriptionFile.class, getDescription());
         coreComponentLoader.init(ServicesManager.class, getServer().getServicesManager());
+    }
+
+    /**
+     * Creates the Folia scheduling backend. Called only when the server is detected as Folia.
+     * The entry point overrides this method to return the Folia module, so the core module never references
+     * Folia classes.
+     *
+     * @return the Folia scheduling backend
+     * @throws IllegalStateException when no Folia module is bundled with this plugin
+     */
+    protected FoliaCompatibility createFoliaCompatibility() {
+        throw new IllegalStateException("The Folia module is not bundled with this BetonQuest build");
+    }
+
+    private static boolean isClassPresent(final String className) {
+        try {
+            Class.forName(className);
+            return true;
+        } catch (final ClassNotFoundException exception) {
+            return false;
+        }
     }
 
     @Override

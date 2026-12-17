@@ -20,6 +20,7 @@ import org.betonquest.betonquest.kernel.processor.quest.ConditionProcessor;
 import org.betonquest.betonquest.kernel.processor.quest.PlaceholderProcessor;
 import org.betonquest.betonquest.kernel.registry.feature.ConversationIORegistry;
 import org.betonquest.betonquest.kernel.registry.feature.InterceptorRegistry;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.text.ParsedSectionTextCreator;
 import org.bukkit.plugin.Plugin;
@@ -41,7 +42,7 @@ public class ConversationsComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class,
+        return Set.of(Plugin.class, SchedulerProvider.class,
                 QuestPackageManager.class, BetonQuestLoggerFactory.class, ProfileProvider.class, ConfigAccessor.class,
                 Localizations.class, ActionProcessor.class, ConditionProcessor.class, Instructions.class, Saver.class,
                 Identifiers.class, ParsedSectionTextCreator.class, PlaceholderProcessor.class, ProcessorDataLoader.class);
@@ -58,6 +59,7 @@ public class ConversationsComponent extends AbstractCoreComponent {
         final QuestPackageManager questPackageManager = getDependency(QuestPackageManager.class);
         final BetonQuestLoggerFactory loggerFactory = getDependency(BetonQuestLoggerFactory.class);
         final Plugin plugin = getDependency(Plugin.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
         final ParsedSectionTextCreator parsedSectionTextCreator = getDependency(ParsedSectionTextCreator.class);
         final PlaceholderProcessor placeholderProcessor = getDependency(PlaceholderProcessor.class);
         final ProfileProvider profileProvider = getDependency(ProfileProvider.class);
@@ -77,8 +79,10 @@ public class ConversationsComponent extends AbstractCoreComponent {
         final ConversationIORegistry conversationIORegistry = new ConversationIORegistry(loggerFactory.create(ConversationIORegistry.class));
         final InterceptorRegistry interceptorRegistry = new InterceptorRegistry(loggerFactory.create(InterceptorRegistry.class));
         final ConversationProcessor conversationProcessor = new ConversationProcessor(loggerFactory.create(ConversationProcessor.class),
-                loggerFactory, plugin, parsedSectionTextCreator, questPackageManager, placeholderProcessor, profileProvider, config, conversationIORegistry, interceptorRegistry,
-                instructions, localizations, actionProcessor, conditionProcessor, conversationIdentifierFactory, identifiers, saver);
+                loggerFactory, plugin, schedulerProvider, parsedSectionTextCreator, questPackageManager,
+                placeholderProcessor, profileProvider, config, conversationIORegistry, interceptorRegistry,
+                instructions, localizations,
+                actionProcessor, conditionProcessor, conversationIdentifierFactory, identifiers, saver);
 
         dependencyProvider.take(ConversationIdentifierFactory.class, conversationIdentifierFactory);
         dependencyProvider.take(ConversationOptionIdentifierFactory.class, conversationOptionIdentifierFactory);

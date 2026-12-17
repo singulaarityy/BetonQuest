@@ -5,6 +5,7 @@ import org.betonquest.betonquest.api.dependency.LoadedDependency;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
 import org.betonquest.betonquest.integration.IntegrationManager;
 import org.betonquest.betonquest.kernel.component.QuestPackageManagerComponent;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.dependency.DefaultLoadedDependency;
 import org.betonquest.betonquest.lib.dependency.DependencyHelper;
 import org.bukkit.Server;
@@ -53,7 +54,7 @@ class BetonQuestComponentsIT {
         void setup() {
             final Set<Class<?>> preinjectedClasses = Set.of(
                     JavaPlugin.class, Server.class, PluginManager.class, BukkitScheduler.class, PluginDescriptionFile.class,
-                    ServicesManager.class, BetonQuestLoggerFactory.class, IntegrationManager.class);
+                    ServicesManager.class, BetonQuestLoggerFactory.class, IntegrationManager.class, SchedulerProvider.class);
             loadedDependencies = preinjectedClasses.stream().map(this::mockCreate).collect(Collectors.toSet());
         }
 

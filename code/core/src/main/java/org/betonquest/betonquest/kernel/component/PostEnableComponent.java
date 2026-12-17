@@ -12,11 +12,10 @@ import org.betonquest.betonquest.data.PlayerDataStorage;
 import org.betonquest.betonquest.faststats.FastStatsMetrics;
 import org.betonquest.betonquest.integration.IntegrationManager;
 import org.betonquest.betonquest.kernel.ProcessorDataLoader;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.menu.RPGMenu;
 import org.betonquest.betonquest.playerhider.PlayerHider;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
 
 import java.util.Set;
 
@@ -34,7 +33,7 @@ public class PostEnableComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class, BukkitScheduler.class, ConfigAccessor.class,
+        return Set.of(SchedulerProvider.class, ConfigAccessor.class,
                 Compatibility.class, PlayerDataStorage.class, ProfileProvider.class, QuestPackageManager.class,
                 PlayerHider.class, RPGMenu.class, Conversations.class, Instructions.class,
                 ProcessorDataLoader.class, IntegrationManager.class, BetonQuestApiService.class, FastStatsMetrics.class);
@@ -42,8 +41,7 @@ public class PostEnableComponent extends AbstractCoreComponent {
 
     @Override
     protected void load(final DependencyProvider dependencyProvider) {
-        final Plugin plugin = getDependency(Plugin.class);
-        final BukkitScheduler scheduler = getDependency(BukkitScheduler.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
         final ConfigAccessor config = getDependency(ConfigAccessor.class);
         final Instructions instructions = getDependency(Instructions.class);
         final Compatibility compatibility = getDependency(Compatibility.class);
@@ -58,14 +56,14 @@ public class PostEnableComponent extends AbstractCoreComponent {
         final BetonQuestApiService betonQuestApiService = getDependency(BetonQuestApiService.class);
         final FastStatsMetrics fasts = getDependency(FastStatsMetrics.class);
 
-        scheduler.scheduleSyncDelayedTask(plugin, () -> {
+        schedulerProvider.runTask(() -> {
             integrationManager.postEnable(betonQuestApiService);
             compatibility.logAndInitHologramProvider();
             processorDataLoader.loadData(packageManager.getPackages().values());
             menu.syncCommands();
             dataStorage.initProfiles(profileProvider.getOnlineProfiles(), conversations);
             playerHider.load(packageManager, instructions);
-            playerHider.start(scheduler, config);
+            playerHider.start(config);
             fasts.reload();
         });
     }

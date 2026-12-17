@@ -21,6 +21,7 @@ import org.betonquest.betonquest.database.GlobalData;
 import org.betonquest.betonquest.database.Saver;
 import org.betonquest.betonquest.kernel.processor.feature.CancelerProcessor;
 import org.betonquest.betonquest.kernel.registry.quest.ActionTypeRegistry;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.playerhider.PlayerHider;
 import org.betonquest.betonquest.quest.action.boostelytra.BoostElytraActionFactory;
@@ -93,7 +94,6 @@ import org.betonquest.betonquest.quest.action.weather.WeatherActionFactory;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
-import org.bukkit.scheduler.BukkitScheduler;
 
 import java.time.InstantSource;
 import java.util.Set;
@@ -113,7 +113,7 @@ public class ActionTypesComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class, PluginManager.class, Server.class, BukkitScheduler.class,
+        return Set.of(Plugin.class, PluginManager.class, Server.class, SchedulerProvider.class,
                 BetonQuestLoggerFactory.class, ProfileProvider.class, PlayerDataStorage.class, GlobalData.class,
                 Localizations.class, LanguageProvider.class, Saver.class, TextParser.class, Instructions.class,
                 Persistence.class, ActionTypeRegistry.class, Conversations.class, ActionManager.class,
@@ -135,7 +135,7 @@ public class ActionTypesComponent extends AbstractCoreComponent {
         final Plugin plugin = getDependency(Plugin.class);
         final Server server = getDependency(Server.class);
         final PluginManager pluginManager = getDependency(PluginManager.class);
-        final BukkitScheduler scheduler = getDependency(BukkitScheduler.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
         final Conversations conversations = getDependency(Conversations.class);
         final Instructions instructions = getDependency(Instructions.class);
         final ActionTypeRegistry actionTypes = getDependency(ActionTypeRegistry.class);
@@ -168,10 +168,10 @@ public class ActionTypesComponent extends AbstractCoreComponent {
         actionTypes.registerCombined("drop", new DropActionFactory(profileProvider));
         actionTypes.register("effect", new EffectActionFactory());
         actionTypes.register("equip", new EquipActionFactory());
-        actionTypes.registerCombined("eval", new EvalActionFactory(instructions, actionTypes, scheduler, plugin));
+        actionTypes.registerCombined("eval", new EvalActionFactory(instructions, actionTypes, schedulerProvider));
         actionTypes.register("experience", new ExperienceActionFactory());
         actionTypes.registerCombined("explosion", new ExplosionActionFactory());
-        actionTypes.registerCombined("folder", new FolderActionFactory(plugin, loggerFactory, pluginManager,
+        actionTypes.registerCombined("folder", new FolderActionFactory(plugin, schedulerProvider, loggerFactory, pluginManager,
                 actionManager, conditionManager));
         actionTypes.registerCombined("first", new FirstActionFactory(actionManager));
         actionTypes.register("give", new GiveActionFactory(loggerFactory, playerDataStorage, localizations));
@@ -192,8 +192,8 @@ public class ActionTypesComponent extends AbstractCoreComponent {
         actionTypes.registerCombined("log", new LogActionFactory(loggerFactory));
         actionTypes.register("notify", new NotifyActionFactory(textParser, playerDataStorage, languageProvider));
         actionTypes.registerCombined("notifyall", new NotifyAllActionFactory(textParser, playerDataStorage, profileProvider, languageProvider));
-        actionTypes.registerCombined("npcteleport", new NpcTeleportActionFactory(npcManager));
-        actionTypes.registerCombined("objective", new ObjectiveActionFactory(plugin, loggerFactory, profileProvider, saver,
+        actionTypes.registerCombined("npcteleport", new NpcTeleportActionFactory(npcManager, schedulerProvider));
+        actionTypes.registerCombined("objective", new ObjectiveActionFactory(schedulerProvider, loggerFactory, profileProvider, saver,
                 objectiveManager, playerDataStorage));
         actionTypes.register("opsudo", new OpSudoActionFactory(server));
         actionTypes.registerCombined("particle", new ParticleActionFactory());

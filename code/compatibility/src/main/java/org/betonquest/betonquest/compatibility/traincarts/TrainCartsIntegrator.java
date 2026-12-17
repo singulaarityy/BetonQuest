@@ -5,6 +5,7 @@ import org.betonquest.betonquest.compatibility.traincarts.conditions.TrainCartsR
 import org.betonquest.betonquest.compatibility.traincarts.objectives.TrainCartsExitObjectiveFactory;
 import org.betonquest.betonquest.compatibility.traincarts.objectives.TrainCartsLocationObjectiveFactory;
 import org.betonquest.betonquest.compatibility.traincarts.objectives.TrainCartsRideObjectiveFactory;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.integration.IntegrationTemplate;
 
 /**
@@ -18,16 +19,24 @@ public class TrainCartsIntegrator extends IntegrationTemplate {
     public static final String REQUIRED_VERSION = "1.20.6-v1";
 
     /**
-     * Create the TrainCarts integration.
+     * Scheduler used for the ride timer.
      */
-    public TrainCartsIntegrator() {
+    private final SchedulerProvider schedulerProvider;
+
+    /**
+     * Create the TrainCarts integration.
+     *
+     * @param schedulerProvider the scheduler used for the ride timer
+     */
+    public TrainCartsIntegrator(final SchedulerProvider schedulerProvider) {
         super();
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
     public void enable(final BetonQuestApi api) {
         objective("location", new TrainCartsLocationObjectiveFactory());
-        objective("ride", new TrainCartsRideObjectiveFactory(api.bukkit().plugin()));
+        objective("ride", new TrainCartsRideObjectiveFactory(schedulerProvider));
         objective("exit", new TrainCartsExitObjectiveFactory());
 
         playerCondition("ride", new TrainCartsRideConditionFactory());

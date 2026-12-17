@@ -22,7 +22,7 @@ public class TeleportActionFactory implements PlayerActionFactory {
     /**
      * Create the teleport action factory.
      *
-     * @param conversations the Conversation API
+     * @param conversations     the Conversation API
      */
     public TeleportActionFactory(final Conversations conversations) {
         this.conversations = conversations;

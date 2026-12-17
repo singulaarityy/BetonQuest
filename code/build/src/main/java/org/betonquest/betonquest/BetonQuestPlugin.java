@@ -3,9 +3,11 @@ package org.betonquest.betonquest;
 import org.betonquest.betonquest.api.integration.Integration;
 import org.betonquest.betonquest.api.integration.IntegrationService;
 import org.betonquest.betonquest.api.integration.policy.Policy;
+import org.betonquest.betonquest.api.scheduler.FoliaCompatibility;
 import org.betonquest.betonquest.api.version.Version;
 import org.betonquest.betonquest.compatibility.BundledCompatibility;
 import org.betonquest.betonquest.faststats.FastStatsMetrics;
+import org.betonquest.betonquest.folia.FoliaRegionCompatibility;
 import org.betonquest.betonquest.integration.InternalBundledIntegrationService;
 import org.betonquest.betonquest.kernel.ProcessorDataLoader;
 import org.betonquest.betonquest.lib.integration.PluginProvider;
@@ -72,6 +74,17 @@ public class BetonQuestPlugin extends BetonQuest {
         createdBundledIntegrations().forEach(integration -> integrationService.withPolicies(bundledIntegrationPolicy).register(this, () -> integration));
         new BundledCompatibility(getBetonQuestApi().loggerFactory().create(BundledCompatibility.class), getPluginConfig(), this, integrationService)
                 .registerCompatiblePlugins(getServer().getServicesManager(), getComponentLoader().get(ProcessorDataLoader.class));
+    }
+
+    /**
+     * Selects the Folia region scheduling backend on Folia servers. Called before the core components are loaded,
+     * the default Bukkit backend is used on every other server.
+     *
+     * @return the Folia backend
+     */
+    @Override
+    protected FoliaCompatibility createFoliaCompatibility() {
+        return new FoliaRegionCompatibility(this, getServer());
     }
 
     private Policy additionalBundledIntegrationPolicy() {

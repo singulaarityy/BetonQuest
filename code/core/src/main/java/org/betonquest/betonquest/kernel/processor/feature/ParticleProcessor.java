@@ -15,6 +15,7 @@ import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.particle.Particles;
 import org.betonquest.betonquest.id.particle.DefaultParticleIdentifier;
 import org.betonquest.betonquest.kernel.processor.SectionProcessor;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.argument.type.TimeUnit;
 import org.betonquest.betonquest.particle.BatchScheduler;
 import org.betonquest.betonquest.particle.BukkitBatchScheduler;
@@ -29,7 +30,6 @@ import org.betonquest.betonquest.particle.deltafunction.ConstantDeltaFunction;
 import org.betonquest.betonquest.particle.deltafunction.DeltaFunction;
 import org.betonquest.betonquest.particle.deltafunction.DeltaFunctionParser;
 import org.bukkit.Particle;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -78,15 +78,15 @@ public class ParticleProcessor extends SectionProcessor<ParticleIdentifier, Defa
      * @param instructionApi            the instruction API for parsing configuration sections as instructions
      * @param identifierFactory         the identifier factory to create {@link ParticleIdentifier}s
      * @param functionIdentifierFactory the identifier factory to create {@link FunctionIdentifier}s for delta functions
-     * @param plugin                    the plugin instance used for scheduling particle batches
+     * @param schedulerProvider         the scheduler provider used for scheduling particle batches
      * @param functions                 the function service for resolving custom functions
      */
     public ParticleProcessor(final BetonQuestLogger log, final Instructions instructionApi, final IdentifierFactory<ParticleIdentifier> identifierFactory,
                              final IdentifierFactory<FunctionIdentifier> functionIdentifierFactory,
-                             final Plugin plugin, final Functions functions) {
+                             final SchedulerProvider schedulerProvider, final Functions functions) {
         super(log, instructionApi, identifierFactory, "Particle", DefaultParticleIdentifier.PARTICLES_SECTION);
         this.deltaFunctionParser = new DeltaFunctionParser(functionIdentifierFactory, functions);
-        this.batchScheduler = new BukkitBatchScheduler(plugin, false);
+        this.batchScheduler = new BukkitBatchScheduler(schedulerProvider, false);
         this.dataFunctionProviders = new ArrayList<>();
     }
 

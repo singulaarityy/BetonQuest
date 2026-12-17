@@ -114,8 +114,8 @@ public class QuestCanceler {
      * @param localizations    the {@link Localizations} instance
      * @param names            the names used for displaying in different languages
      * @param item             the custom item used for displaying
-     * @param pack             the {@link QuestPackage} of the canceler
-     * @param cancelData       the relevant data to cancel a quest
+     * @param pack              the {@link QuestPackage} of the canceler
+     * @param cancelData        the relevant data to cancel a quest
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public QuestCanceler(final BetonQuestLogger log, final ActionManager actionManager, final ConditionManager conditionManager, final ObjectiveManager objectiveManager,
@@ -228,7 +228,7 @@ public class QuestCanceler {
         }
         try {
             log.debug(pack, "  Teleporting to new location.");
-            onlineProfile.getPlayer().teleport(data.location.getValue(onlineProfile));
+            onlineProfile.getPlayer().teleportAsync(data.location.getValue(onlineProfile));
         } catch (final QuestException e) {
             log.warn(pack, "Could not teleport to '%s'.".formatted(data.location), e);
         }

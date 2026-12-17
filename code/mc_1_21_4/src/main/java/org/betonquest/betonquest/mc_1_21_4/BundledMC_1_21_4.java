@@ -14,6 +14,7 @@ import org.betonquest.betonquest.item.SimpleQuestItemHandlerRegistry;
 import org.betonquest.betonquest.kernel.processor.feature.ParticleProcessor;
 import org.betonquest.betonquest.kernel.registry.feature.ConversationIORegistry;
 import org.betonquest.betonquest.kernel.registry.feature.NotifyIORegistry;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.mc_1_21_4.conversation.InputEventSession;
 import org.betonquest.betonquest.mc_1_21_4.item.UpdatedCustomModelDataHandler;
 import org.betonquest.betonquest.mc_1_21_4.listener.BundleListener;
@@ -52,9 +53,11 @@ public class BundledMC_1_21_4 implements Integration {
         final TextParser textParser = componentLoader.get(TextParser.class);
 
         final TriFunction<Player, ConversationAction, Boolean, ConversationSession> inputFunction = (player, control, setSpeed)
-                -> new InputEventSession(betonQuest, player, control, setSpeed, betonQuest.getPluginConfig().getBoolean("conversation.io.menu.base_speed"));
+                -> new InputEventSession(betonQuest, componentLoader.get(SchedulerProvider.class), player, control,
+                setSpeed, betonQuest.getPluginConfig().getBoolean("conversation.io.menu.base_speed"));
+        final SchedulerProvider schedulerProvider = componentLoader.get(SchedulerProvider.class);
         componentLoader.get(ConversationIORegistry.class).register("menu", new MenuConvIOFactory(
-                api.loggerFactory(), betonQuest.getPluginConfig(), betonQuest,
+                api.loggerFactory(), betonQuest.getPluginConfig(), betonQuest, schedulerProvider,
                 api.localizations(), inputFunction, textParser,
                 api.fonts(), componentLoader.get(ConversationColors.class)));
 
